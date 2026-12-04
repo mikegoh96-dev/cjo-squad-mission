@@ -22,7 +22,9 @@ secret values here.
   1–31 Dec 2026, entries until 31 Dec 23:59:59 Singapore time; checked by
   `06_campaign_seed.test.sql`). The per-member "guideline" amounts from the
   challenge email are deliberately not stored or shown, nor the reward
-  (owner's decision, 2026-12-04). Applied: pending (SQL editor, comment-free paste).
+  (owner's decision, 2026-12-04). Applied (SQL editor, 2026-12-04, comment-free
+  paste; recorded in `supabase_migrations.schema_migrations`); live Mission card
+  verified ($0 of $143,304, entries close 31 Dec, 11:59pm).
 - PC$ notifications: `20261102090000_pc_notifications` applied (SQL editor,
   2026-11-02, comment-free paste; `pc_enqueue` present; 0 minimums already met,
   so every member's first $5,000 crossing is announced).
