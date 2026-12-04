@@ -13,6 +13,7 @@ import {
   pcDraftState,
   pcMonthLabel,
   pcPeriodLabel,
+  pcBoards,
   pcPhase,
   pcQualification,
   pcStanding,
@@ -169,5 +170,37 @@ describe("calendar", () => {
     assert.equal(pcClosingLabel(nov.closesAt, "Asia/Singapore"), "30 Nov, 11:59pm");
     assert.equal(pcClosingLabel("2026-11-30T04:00:00Z", "Asia/Singapore"), "30 Nov, 11:59am");
     assert.equal(pcClosingLabel("2026-11-30T16:01:00Z", "Asia/Singapore"), "1 Dec, 12:00am");
+  });
+});
+
+describe("which challenge is current", () => {
+  const CAMPAIGN = "c1";
+  const row = (id: string, month: string, opensAt: string, closesAt: string, amounts: Array<[string, number]> = []) => ({
+    id,
+    campaign_id: CAMPAIGN,
+    name: `${id} challenge`,
+    eligible_from: `${month}-01`,
+    eligible_to: `${month}-28`,
+    target_amount: 100000,
+    member_minimum: 5000,
+    opens_at: opensAt,
+    closes_at: closesAt,
+    member_pc_amounts: amounts.map(([squad_member_id, amount]) => ({ squad_member_id, amount })),
+  });
+  const nov = row("nov", "2026-11", "2026-10-31T16:00:00Z", "2026-11-30T16:00:00Z", [[A, 9000]]);
+  const dec = row("dec", "2026-12", "2026-11-30T16:00:00Z", "2026-12-31T16:00:00Z");
+  const other = { ...row("x", "2026-12", "2026-11-30T16:00:00Z", "2026-12-31T16:00:00Z"), campaign_id: "c2" };
+
+  test("the newest challenge that has opened comes first, whatever the row order", () => {
+    const boards = pcBoards([nov, dec, other], CAMPAIGN, new Date("2026-12-04T02:00:00Z"));
+    assert.deepEqual(boards.map((b) => b.challenge.id), ["dec", "nov"]);
+    assert.equal(boards[0].phase, "open");
+    assert.deepEqual(boards[0].amounts, {});
+    assert.equal(boards[1].phase, "closed");
+    assert.deepEqual(boards[1].amounts, { [A]: 9000 });
+  });
+  test("before December opens, November is current; nothing opened yet = none", () => {
+    assert.deepEqual(pcBoards([dec, nov], CAMPAIGN, new Date("2026-11-20T00:00:00Z")).map((b) => b.challenge.id), ["nov"]);
+    assert.deepEqual(pcBoards([dec, nov], CAMPAIGN, new Date("2026-10-01T00:00:00Z")), []);
   });
 });

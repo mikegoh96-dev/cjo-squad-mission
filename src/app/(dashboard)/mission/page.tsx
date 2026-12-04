@@ -55,11 +55,11 @@ export default async function MissionPage() {
       meterPercent: overall.meterPercent,
       complete: overall.complete,
     },
-    // Percentage only reaches the recap (never amounts or names); not before entries open.
-    pc:
-      pc && pc.phase !== "before"
-        ? recapPcFrom(pc.challenge, pc.phase, pcStanding(pc.challenge, people, pc.amounts), dashboard.campaign.timeZone)
-        : null,
+    // One result per opened challenge, for the recap of its own month. Percentage
+    // only reaches the browser (never amounts or names).
+    pcs: dashboard.pcAll.map((b) =>
+      recapPcFrom(b.challenge, b.phase, pcStanding(b.challenge, people, b.amounts), dashboard.campaign.timeZone),
+    ),
   };
 
   return (

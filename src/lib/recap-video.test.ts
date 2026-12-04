@@ -53,7 +53,7 @@ function report(
     memberIds: ["a", "b", "c"],
     now,
   });
-  const r = buildVideoReport(recap, "Test Squad Mission (Oct to Dec)", pc);
+  const r = buildVideoReport(recap, "Test Squad Mission (Oct to Dec)", pc ? [pc] : []);
   if (r) assert.equal(r.kind, "month");
   return r as MonthlyVideoReport | null;
 }

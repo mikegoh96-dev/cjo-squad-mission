@@ -147,6 +147,56 @@ export function pcStanding(
   return { progress, allQualified, complete: progress.complete && allQualified, members: rows };
 }
 
+/** A PC$ challenge that has opened, with each member's saved cumulative amount. */
+export type PcBoard = {
+  challenge: PcChallenge;
+  phase: PcPhase;
+  /** squad member id -> saved cumulative amount (members without an entry are absent). */
+  amounts: Record<string, number>;
+};
+
+/** A pc_challenges row with its member_pc_amounts, as the dashboard query returns it. */
+export type PcChallengeRow = {
+  id: string;
+  campaign_id: string;
+  name: string;
+  eligible_from: string;
+  eligible_to: string;
+  target_amount: number;
+  member_minimum: number;
+  opens_at: string;
+  closes_at: string;
+  member_pc_amounts: Array<{ squad_member_id: string; amount: number }>;
+};
+
+/**
+ * The campaign's challenges that have opened, newest first. The first is the
+ * one on the cards and the Mission page; all of them feed the recaps (each
+ * month's recap shows its own challenge).
+ */
+export function pcBoards(rows: PcChallengeRow[], campaignId: string, now: Date = new Date()): PcBoard[] {
+  return rows
+    .filter((r) => r.campaign_id === campaignId && Date.parse(r.opens_at) <= now.getTime())
+    .sort((a, b) => Date.parse(b.opens_at) - Date.parse(a.opens_at))
+    .map((row) => {
+      const challenge: PcChallenge = {
+        id: row.id,
+        name: row.name,
+        eligibleFrom: row.eligible_from,
+        eligibleTo: row.eligible_to,
+        target: row.target_amount,
+        minimum: row.member_minimum,
+        opensAt: row.opens_at,
+        closesAt: row.closes_at,
+      };
+      return {
+        challenge,
+        phase: pcPhase(challenge, now),
+        amounts: Object.fromEntries(row.member_pc_amounts.map((a) => [a.squad_member_id, a.amount])),
+      };
+    });
+}
+
 export type PcEntry = { squadMemberId: string; amount: number; expected: number | null };
 
 export type PcDraftState = "clean" | "unsaved" | "too-large";

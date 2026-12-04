@@ -38,9 +38,10 @@ export function recapPcFrom(challenge: PcChallenge, phase: PcPhase, standing: Pc
   };
 }
 
-/** The PC$ result for a recap period: only the monthly recap of the challenge's month. */
-export function recapPcFor(period: { kind: "week" | "month"; startDate: string }, pc: RecapPc | null | undefined): RecapPc | null {
-  return pc && period.kind === "month" && period.startDate === pc.month ? pc : null;
+/** The PC$ result for a recap period: only the monthly recap of a challenge's month (each month its own). */
+export function recapPcFor(period: { kind: "week" | "month"; startDate: string }, pcs: readonly RecapPc[] | null | undefined): RecapPc | null {
+  if (!pcs || period.kind !== "month") return null;
+  return pcs.find((pc) => pc.month === period.startDate) ?? null;
 }
 
 /** "Target reached! 🎯" / "So far · entries close 30 Nov, 11:59pm" / "Together we reached 90% of our target". */

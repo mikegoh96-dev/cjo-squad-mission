@@ -17,6 +17,12 @@ secret values here.
   (`20261101090000_pc_challenge`, `20261101090100_pc_challenge_nov_2026`) are
   applied (SQL editor, 2026-11-01, comment-free paste; recorded in
   `supabase_migrations.schema_migrations`); live cards and Mission card verified.
+- December PC$ challenge seed: `supabase/migrations/20261204090000_pc_challenge_dec_2026.sql`
+  (`pc-dec-2026`: combined squad target $143,304, minimum $5,000, production
+  1–31 Dec 2026, entries until 31 Dec 23:59:59 Singapore time; checked by
+  `06_campaign_seed.test.sql`). The per-member "guideline" amounts from the
+  challenge email are deliberately not stored or shown, nor the reward
+  (owner's decision, 2026-12-04). Applied: pending (SQL editor, comment-free paste).
 - PC$ notifications: `20261102090000_pc_notifications` applied (SQL editor,
   2026-11-02, comment-free paste; `pc_enqueue` present; 0 minimums already met,
   so every member's first $5,000 crossing is announced).

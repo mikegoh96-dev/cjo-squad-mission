@@ -131,8 +131,9 @@ One shared URL for the whole squad. No accounts, no sign-in anywhere.
   Manifest `src/app/manifest.ts`, icons in `public/` + `src/app/apple-icon.png`.
   Without the push env vars the card is hidden and nothing is sent.
 - **PC$ challenge** (added 2026-11-01 at the owner's request; migration
-  `20261101090000_pc_challenge.sql`, this squad's November seed
-  `20261101090100_pc_challenge_nov_2026.sql`): `public.pc_challenges` holds
+  `20261101090000_pc_challenge.sql`, this squad's seeds
+  `20261101090100_pc_challenge_nov_2026.sql` and
+  `20261204090000_pc_challenge_dec_2026.sql`): `public.pc_challenges` holds
   the challenge as data (eligible period, official squad target used as
   stored, individual minimum, entry window `opens_at`..`closes_at`);
   `public.member_pc_amounts` one CURRENT cumulative amount per member (0 to
@@ -154,7 +155,12 @@ One shared URL for the whole squad. No accounts, no sign-in anywhere.
   remaining, minimum, members A–Z); complete = target reached AND every member
   at the minimum. Maths and formatting: `src/lib/pc.ts` (unit-tested). The
   dashboard loads challenges in its first parallel round trip and hides PC$
-  if that query fails (e.g. before the migration).
+  if that query fails (e.g. before the migration). Several challenges per
+  campaign (one per month): `pcBoards` (`pc.ts`) lists those that have opened,
+  newest first; the newest is on the cards and the Mission page (`pc`), all of
+  them reach the recaps (`pcAll`). A new month's challenge is a data row
+  (a seed migration / SQL insert), never code. Per-member "guideline" amounts
+  and rewards from the challenge emails are never stored or shown.
   **PC$ notifications** (migration `20261102090000_pc_notifications.sql`, on
   the same outbox: claim / deliver / retry / quiet hours / preferences): the
   save (`private.submit_pc_amounts_at`, behind `submit_pc_amounts`) queues ONE
@@ -241,9 +247,10 @@ One shared URL for the whole squad. No accounts, no sign-in anywhere.
   target". "Every member reached the individual minimum ✓" only when true for
   everyone; otherwise the minimum isn't mentioned. The summary card and the
   shared text add one line (`pcSummaryLine`). The Mission page builds
-  `RecapContext.pc` on the server (`recapPcFrom`; null before entries open or
-  without a challenge), so only these fields reach the browser. Every other
-  recap and video keeps its exact timeline.
+  `RecapContext.pcs` on the server (`recapPcFrom`, one per opened challenge;
+  `recapPcFor` picks the period's month, so November keeps its result after
+  December opens), so only these fields reach the browser. Every other recap
+  and video keeps its exact timeline.
 - **App updates** (Home Screen apps resume old copies and have no reload or
   pull-to-refresh): `next.config.ts` stamps each build with `APP_VERSION`
   (Vercel deployment id); `/api/version` returns the live one (no-store).

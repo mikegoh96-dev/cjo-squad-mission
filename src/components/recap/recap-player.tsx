@@ -47,8 +47,8 @@ export type RecapContext = {
   /** null once the campaign is over. */
   next: NextMission | null;
   overall: { total: number; target: number; percent: number; meterPercent: number; complete: boolean };
-  /** The PC$ challenge result (percentage only), shown in the recap of its month; null without a challenge. */
-  pc: RecapPc | null;
+  /** Each opened PC$ challenge's result (percentage only), shown in the recap of its own month. */
+  pcs: RecapPc[];
 };
 
 const BASE_SCENES = [
@@ -64,8 +64,8 @@ type SceneId = SceneDef["id"];
 const PC_SCENES: readonly SceneDef[] = [BASE_SCENES[0], BASE_SCENES[1], PC_SCENE, ...BASE_SCENES.slice(2)];
 
 /** The story's scenes: the PC$ result follows the cases result in the challenge month's recap only. */
-function scenesFor(recap: ReadyRecap, pc: RecapPc | null): readonly SceneDef[] {
-  if (!recapPcFor(recap.period, pc)) return BASE_SCENES;
+function scenesFor(recap: ReadyRecap, pcs: readonly RecapPc[]): readonly SceneDef[] {
+  if (!recapPcFor(recap.period, pcs)) return BASE_SCENES;
   return PC_SCENES;
 }
 
@@ -102,7 +102,7 @@ export function RecapPlayer({
   const [reduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const fills = useRef<(HTMLSpanElement | null)[]>([]);
   const elapsed = useRef(0);
-  const SCENES = scenesFor(recap, ctx.pc);
+  const SCENES = scenesFor(recap, ctx.pcs);
   const done = scene >= SCENES.length;
 
   // Scene clock: fills the active segment and moves on when it's full.
@@ -298,7 +298,7 @@ function Scene({ id, recap, ctx, reduced }: { id: SceneId; recap: ReadyRecap; ct
   const unit = p.kind === "week" ? "week" : "month";
 
   // Squad level and percentage only: no amounts, no names, no count of who did or didn't.
-  const pc = id === "pc" ? recapPcFor(p, ctx.pc) : null;
+  const pc = id === "pc" ? recapPcFor(p, ctx.pcs) : null;
   if (pc) {
     return (
       <>
@@ -575,7 +575,7 @@ function RecapSummary({
   // Offer only what this browser can really do: the share sheet, else copy.
   const canShare = typeof navigator.share === "function";
   const canCopy = typeof navigator.clipboard?.writeText === "function";
-  const pc = recapPcFor(p, ctx.pc);
+  const pc = recapPcFor(p, ctx.pcs);
   const text = recapSummaryText(
     recap,
     ctx.next ? { monthLabel: ctx.next.monthLabel, total: ctx.next.total, target: ctx.next.target, remaining: ctx.next.upcoming ? ctx.next.target : ctx.next.remaining } : null,

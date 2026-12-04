@@ -83,10 +83,31 @@ describe("wording", () => {
 describe("recapPcFor", () => {
   const pc = make({ a: 60000 });
   test("only the monthly recap of the challenge's month", () => {
-    assert.equal(recapPcFor({ kind: "month", startDate: "2026-11-01" }, pc), pc);
-    assert.equal(recapPcFor({ kind: "month", startDate: "2026-10-01" }, pc), null);
-    assert.equal(recapPcFor({ kind: "month", startDate: "2026-12-01" }, pc), null);
-    assert.equal(recapPcFor({ kind: "week", startDate: "2026-11-02" }, pc), null);
+    assert.equal(recapPcFor({ kind: "month", startDate: "2026-11-01" }, [pc]), pc);
+    assert.equal(recapPcFor({ kind: "month", startDate: "2026-10-01" }, [pc]), null);
+    assert.equal(recapPcFor({ kind: "month", startDate: "2026-12-01" }, [pc]), null);
+    assert.equal(recapPcFor({ kind: "week", startDate: "2026-11-02" }, [pc]), null);
+    assert.equal(recapPcFor({ kind: "month", startDate: "2026-11-01" }, []), null);
     assert.equal(recapPcFor({ kind: "month", startDate: "2026-11-01" }, null), null);
+  });
+  test("each month's recap shows its own challenge (November stays after December opens)", () => {
+    const december = {
+      ...challenge,
+      id: "pc-dec",
+      eligibleFrom: "2026-12-01",
+      eligibleTo: "2026-12-31",
+      target: 100000,
+      opensAt: "2026-11-30T16:00:00Z",
+      closesAt: "2026-12-31T16:00:00Z",
+    };
+    const dec = recapPcFrom(december, "open", pcStanding(december, people, { b: 25000 }), TZ);
+    const nov = make({ a: 108000 }, "closed");
+    const pcs = [dec, nov];
+    assert.equal(recapPcFor({ kind: "month", startDate: "2026-12-01" }, pcs), dec);
+    assert.equal(recapPcFor({ kind: "month", startDate: "2026-11-01" }, pcs), nov);
+    assert.equal(dec.monthLabel, "December");
+    assert.equal(dec.percent, 25);
+    assert.equal(pcStatusLine(dec), "So far · entries close 31 Dec, 11:59pm");
+    assert.equal(pcStatusLine(nov), "Together we reached 90% of our target");
   });
 });

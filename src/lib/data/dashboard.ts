@@ -1,5 +1,5 @@
 import "server-only";
-import { type PcChallenge, type PcPhase, pcPhase } from "@/lib/pc";
+import { type PcBoard, pcBoards } from "@/lib/pc";
 import { type SquadProgress, computeSquadProgress, pickCurrentCampaign } from "@/lib/progress";
 import { createClient } from "@/lib/supabase/server";
 
@@ -20,15 +20,11 @@ export type Dashboard =
       lastUpdatedAt: string | null;
       /** The current campaign's PC$ challenge (null if none, or not set up in the database yet). */
       pc: PcBoard | null;
+      /** Every PC$ challenge of the campaign that has opened, newest first (`pc` is the first); for recaps. */
+      pcAll: PcBoard[];
     };
 
-/** The latest PC$ challenge that has opened, with each member's cumulative amount. */
-export type PcBoard = {
-  challenge: PcChallenge;
-  phase: PcPhase;
-  /** squad member id -> saved cumulative amount (members without an entry are absent). */
-  amounts: Record<string, number>;
-};
+export type { PcBoard } from "@/lib/pc";
 
 /** Net cases added to the squad (campaign time zone); corrections count. */
 export type Momentum = {
@@ -126,7 +122,8 @@ export async function getDashboard(): Promise<Dashboard> {
     );
 
   // PC$ is optional: never fail the dashboard over it (e.g. before its migration).
-  const pc = pcResult.error ? null : pickPcBoard(pcResult.data, campaign.id);
+  const pcAll = pcResult.error ? [] : pcBoards(pcResult.data, campaign.id);
+  const pc = pcAll[0] ?? null;
 
   return {
     state: "ready",
@@ -139,41 +136,6 @@ export async function getDashboard(): Promise<Dashboard> {
     momentum: { today: momentumRow?.today ?? 0, thisWeek: momentumRow?.this_week ?? 0, memberWeek },
     lastUpdatedAt,
     pc,
-  };
-}
-
-function pickPcBoard(
-  rows: Array<{
-    id: string;
-    campaign_id: string;
-    name: string;
-    eligible_from: string;
-    eligible_to: string;
-    target_amount: number;
-    member_minimum: number;
-    opens_at: string;
-    closes_at: string;
-    member_pc_amounts: Array<{ squad_member_id: string; amount: number }>;
-  }>,
-  campaignId: string,
-  now: Date = new Date(),
-): PcBoard | null {
-  // Newest first: the latest challenge of this campaign that has opened.
-  const row = rows.find((r) => r.campaign_id === campaignId && Date.parse(r.opens_at) <= now.getTime());
-  if (!row) return null;
-  const challenge: PcChallenge = {
-    id: row.id,
-    name: row.name,
-    eligibleFrom: row.eligible_from,
-    eligibleTo: row.eligible_to,
-    target: row.target_amount,
-    minimum: row.member_minimum,
-    opensAt: row.opens_at,
-    closesAt: row.closes_at,
-  };
-  return {
-    challenge,
-    phase: pcPhase(challenge, now),
-    amounts: Object.fromEntries(row.member_pc_amounts.map((a) => [a.squad_member_id, a.amount])),
+    pcAll,
   };
 }

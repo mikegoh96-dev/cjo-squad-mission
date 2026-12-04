@@ -132,7 +132,7 @@ const safeName = (s: string) => s.replace(/[^A-Za-z0-9-]/g, "");
  * The report a recap video shows, from a ready weekly or monthly recap.
  * Returns null if the recap isn't ready (nothing is invented to fill the gap).
  */
-export function buildVideoReport(recap: Recap, campaignName: string, pc: RecapPc | null = null): VideoReport | null {
+export function buildVideoReport(recap: Recap, campaignName: string, pcs: readonly RecapPc[] = []): VideoReport | null {
   if (recap.state !== "ready") return null;
   const p = recap.period;
   const common: Omit<VideoCommon, "periodLabel" | "fileBase"> = {
@@ -203,7 +203,7 @@ export function buildVideoReport(recap: Recap, campaignName: string, pc: RecapPc
     complete: target !== null && total >= target,
     exceededBy: target !== null ? Math.max(0, total - target) : 0,
     remaining: target !== null ? Math.max(0, target - total) : 0,
-    pc: recapPcFor(p, pc),
+    pc: recapPcFor(p, pcs),
     fileBase: safeName(`${squadConfig.fileSlug}-${monthLabel}-${year}`),
   };
 }

@@ -168,7 +168,7 @@ export function RecapVideoProvider({ ctx, children }: { ctx: RecapContext; child
               label: k === "week" ? p.title : `${p.title} ${p.startDate.slice(0, 4)}`,
               sub: k === "week" ? p.rangeLabel : null,
               status: p.status,
-              report: buildVideoReport(recap, ctx.campaign.name, ctx.pc),
+              report: buildVideoReport(recap, ctx.campaign.name, ctx.pcs),
             };
           }),
         );
