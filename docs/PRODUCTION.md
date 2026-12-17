@@ -28,6 +28,13 @@ secret values here.
 - PC$ notifications: `20261102090000_pc_notifications` applied (SQL editor,
   2026-11-02, comment-free paste; `pc_enqueue` present; 0 minimums already met,
   so every member's first $5,000 crossing is announced).
+- Incident 2026-12-17 02:24–02:55 UTC: the app hung on the splash because
+  PostgREST's connection pool wedged (`PGRST003 Timed out acquiring connection
+  from connection pool` on every request; `pg_stat_activity` showed no busy
+  API sessions, only its 76-day-old `LISTEN "pgrst"`). Fixed by Supabase →
+  Project Settings → General → Restart project. Since then server requests
+  give up after 10 s (`src/lib/supabase/timeout.ts`), so a repeat shows "Try
+  again" within seconds; if it happens again, restart the project.
 - Policy values in `private.notify_policy` may have been tuned in the SQL editor;
   check the live row before copying values elsewhere.
 

@@ -290,7 +290,7 @@ The `(dashboard)` route group holds `/`, `/mission` and `/settings` with their
 
 | File | Use |
 | --- | --- |
-| `src/lib/supabase/server.ts` | Server-only Supabase client (publishable key, no session) |
+| `src/lib/supabase/server.ts` | Server-only Supabase client (publishable key, no session); every request gives up after 10 s (`timeout.ts`, unit-tested; reported as an AbortError so postgrest-js doesn't retry it), so a stuck database API shows "Try again" instead of an endless splash |
 | `src/lib/supabase/env.ts` | Reads and validates env vars |
 | `src/lib/supabase/database.types.ts` | **Generated** DB types (`npm run db:types`); never edit by hand |
 | `src/lib/data/dashboard.ts` | Dashboard data (V1: the oldest squad, current campaign) + momentum (squad and per member; per-member is optional and hidden if unavailable) |
