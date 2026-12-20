@@ -15,8 +15,15 @@ test("rejects negative numbers", () => {
   assert.equal(parseCaseCount("-1").ok, false);
 });
 
-test("rejects decimals", () => {
-  for (const input of [6.5, "6.5", "7.0", 0.1]) {
+test("accepts half cases", () => {
+  for (const input of [0.5, 6.5, "6.5", "0.5", 999.5, "7.0"]) {
+    assert.equal(parseCaseCount(input).ok, true, `${input} should pass`);
+  }
+  assert.deepEqual(parseCaseCount("2.5"), { ok: true, value: 2.5 });
+});
+
+test("rejects anything that is not a whole or half number", () => {
+  for (const input of [0.1, 6.3, 2.25, "6.3", "2.25", ".5", "5.", 1000.5, "1000.5", -0.5]) {
     assert.equal(parseCaseCount(input).ok, false, `${input} should fail`);
   }
 });

@@ -29,7 +29,7 @@ export function SquadBoard({
             <span id="squad-title">Our squad · {monthLabel}</span>
           </Eyebrow>
           <p className="mt-0.5 text-[14px] text-muted">
-            {editable ? "Closed a case? Tap + on your card." : closedNote}
+            {editable ? "Closed a case? Tap + twice on your card (each tap is half a case)." : closedNote}
           </p>
         </div>
         <span className="shrink-0 text-[13px] text-muted">A–Z</span>

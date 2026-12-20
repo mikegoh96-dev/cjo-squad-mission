@@ -325,7 +325,7 @@ select ok(not exists (
 select is((select payload ->> 'key' from private.notification_jobs where kind = 'milestone' and month = '2026-11-01'), 'momentum',
   'November momentum milestone');
 select private.plan_notifications(pg_temp.t('2026-11-02 09:00:00'));
-select is((select (payload ->> 'net')::int from private.notification_jobs where kind = 'recap' and dedupe_key like 'recap:%' order by id desc limit 1), 25,
+select is((select (payload ->> 'net')::numeric from private.notification_jobs where kind = 'recap' and dedupe_key like 'recap:%' order by id desc limit 1), 25::numeric,
   'recap across a month change adds both months'' history (1 + 1 + 23)');
 select is((select payload ->> 'month' from private.notification_jobs where kind = 'recap' and dedupe_key like 'recap:%' order by id desc limit 1), '2026-11-01',
   'and reports the month that is open now');

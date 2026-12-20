@@ -1,5 +1,6 @@
 // Mission maths: pure, framework-free and unit tested. UI components only
 // format what these functions return.
+import { casesWord, isHalfStep, roundHalf } from "./cases.ts";
 
 export type MissionProgress = {
   total: number;
@@ -27,24 +28,28 @@ export type MissionStatus =
 /** Share of the target at which a month counts as "almost there". */
 export const ALMOST_THERE_PERCENT = 80;
 
-function assertCount(value: number, name: string, { positive = false } = {}) {
-  if (!Number.isInteger(value) || value < 0 || (positive && value === 0)) {
-    throw new RangeError(`${name} must be a ${positive ? "positive" : "non-negative"} integer, got ${value}`);
+/** Counts are whole or half numbers (half cases); targets are whole numbers. */
+function assertCount(value: number, name: string, { positive = false, whole = false } = {}) {
+  const ok = (whole ? Number.isInteger(value) : isHalfStep(value)) && value >= 0 && !(positive && value === 0);
+  if (!ok) {
+    throw new RangeError(
+      `${name} must be a ${positive ? "positive" : "non-negative"} ${whole ? "integer" : "whole or half number"}, got ${value}`,
+    );
   }
 }
 
 export function missionProgress(total: number, target: number): MissionProgress {
   assertCount(total, "total");
-  assertCount(target, "target", { positive: true });
+  assertCount(target, "target", { positive: true, whole: true });
   const percent = Math.floor((total * 100) / target);
   return {
     total,
     target,
     percent,
     meterPercent: Math.min(percent, 100),
-    remaining: Math.max(target - total, 0),
+    remaining: roundHalf(Math.max(target - total, 0)),
     complete: total >= target,
-    exceededBy: Math.max(total - target, 0),
+    exceededBy: roundHalf(Math.max(total - target, 0)),
   };
 }
 
@@ -79,15 +84,16 @@ export const STATUS_LABEL: Record<MissionStatus, string> = {
   closed: "Month closed",
 };
 
+/** "1 case", "0.5 cases", "2.5 cases". */
 export function pluralCases(n: number): string {
-  return `${n} ${n === 1 ? "case" : "cases"}`;
+  return `${n} ${casesWord(n)}`;
 }
 
 /** e.g. "3 more cases to hit October" / "2 cases above target". */
 export function remainingMessage(progress: MissionProgress, monthLabel: string): string {
   if (progress.exceededBy > 0) return `${pluralCases(progress.exceededBy)} above target`;
   if (progress.complete) return `${monthLabel} target hit`;
-  return `${progress.remaining} more ${progress.remaining === 1 ? "case" : "cases"} to hit ${monthLabel}`;
+  return `${progress.remaining} more ${casesWord(progress.remaining)} to hit ${monthLabel}`;
 }
 
 /** Days in the month of a YYYY-MM-01 key. */
@@ -162,9 +168,9 @@ export function crossedMilestone(
 // Team momentum (net change, so corrections count honestly)
 // ---------------------------------------------------------------------------
 
-/** "+6", "0", "−2" (true minus sign). */
+/** "+6", "+0.5", "0", "−2" (true minus sign). */
 export function formatDelta(n: number): string {
-  if (!Number.isInteger(n)) throw new RangeError(`delta must be an integer, got ${n}`);
+  if (!isHalfStep(n)) throw new RangeError(`delta must be a whole or half number, got ${n}`);
   return n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0";
 }
 
@@ -187,8 +193,8 @@ export function heroMessage(progress: MissionProgress, phase: MonthPhase, monthL
 export function unlockMessage(progress: MissionProgress, next: MonthMilestone | null): string {
   if (!next) return "Every milestone unlocked";
   if (next.key === "started") return "One case starts the mission";
-  const n = next.cases - progress.total;
-  return `${n} more ${n === 1 ? "case" : "cases"} to unlock ${next.label}`;
+  const n = roundHalf(next.cases - progress.total);
+  return `${n} more ${casesWord(n)} to unlock ${next.label}`;
 }
 
 export const ENCOURAGEMENT: Record<MissionStatus, string> = {

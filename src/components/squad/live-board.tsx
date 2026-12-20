@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { Celebration } from "@/components/mission/celebration";
 import { withLocalChanges } from "@/lib/board";
 import { crossedMilestone, pluralCases } from "@/lib/mission";
+import { addedPhrase } from "@/lib/cases";
 
 type LiveBoard = {
   /** Totals the server last rendered (current month). */
@@ -74,7 +75,7 @@ export function LiveBoardProvider({
   // In-app pop-ups for teammates' updates (one at a time, newest wins).
   const [toast, setToast] = useState<{ text: string; n: number } | null>(null);
   const announce = useCallback((name: string, added: number) => {
-    setToast((t) => ({ text: `${name} added ${added === 1 ? "a case" : pluralCases(added)}`, n: (t?.n ?? 0) + 1 }));
+    setToast((t) => ({ text: `${name} added ${addedPhrase(added)}`, n: (t?.n ?? 0) + 1 }));
   }, []);
   useEffect(() => {
     if (!toast) return;

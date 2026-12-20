@@ -13,6 +13,7 @@
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { Bolt3D, Gem3D, Medal3D, Star3D, Trophy3D } from "@/components/art/objects";
+import { animatedCount } from "@/lib/cases";
 import { type MilestoneKey, formatDelta } from "@/lib/mission";
 import {
   type MonthlyVideoReport,
@@ -424,7 +425,7 @@ function achievement(ctx: Ctx, r: MonthlyVideoReport, a: VideoAssets, t: number)
     ctx.arc(cx, cy, radius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (r.meterPercent / 100) * grow);
     ctx.stroke();
   }
-  const shown = Math.round(r.total * grow);
+  const shown = animatedCount(0, r.total, grow);
   text(ctx, a, String(shown), cx, cy + 70, { size: 230, maxWidth: 480 });
   text(ctx, a, r.target === null ? "CASES THIS MONTH" : `OF ${r.target} ${r.target === 1 ? "CASE" : "CASES"}`, cx, cy + 150, {
     size: 40,
@@ -546,7 +547,7 @@ function weekAchievement(ctx: Ctx, r: WeeklyVideoReport, a: VideoAssets, t: numb
   card(ctx, a, 90, 390, 900, 1130, 72, "#ffffff", C.lip);
 
   const grow = easeOut(phase(t, 300, 1500));
-  const big = r.added > 0 ? `+${Math.round(r.added * grow)}` : formatDelta(r.added);
+  const big = r.added > 0 ? `+${animatedCount(0, r.added, grow)}` : formatDelta(r.added);
   text(ctx, a, big, 540, 650, { size: 220, color: r.added > 0 ? C.accent : C.ink, maxWidth: 760 });
   const label =
     r.added < 0

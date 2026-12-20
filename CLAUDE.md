@@ -56,11 +56,19 @@ One shared URL for the whole squad. No accounts, no sign-in anywhere.
   Data: `src/lib/data/dashboard.ts` -> pure maths in `src/lib/progress.ts` and
   `src/lib/mission.ts`. Contributions are listed alphabetically, never ranked.
 - **Updating happens on the dashboard**: every member has a big card with this
-  month's count and -/+ buttons (`src/components/squad/`). Taps update the
+  month's count and -/+ buttons (`src/components/squad/`). **Every tap is half
+  a case** (owner's decision, 2026-12-20; `CASE_STEP` in `src/lib/cases.ts`,
+  unit-tested): counts are 0–1000 in steps of 0.5 ("2.5 cases", "half a
+  case"); monthly targets and milestone thresholds stay whole numbers, so
+  "Mission started" is reached at 1 case, not 0.5. Migration
+  `20261220090000_half_case_counts.sql` makes counts and history
+  `numeric(6,1)` (check: a whole or half number), `submit_case_count(uuid,
+  numeric, numeric)` and the momentum / recap / planner functions return
+  numbers with halves. Taps update the
   card, hero and momentum instantly (`LiveBoardProvider`,
   optimistic); after 600 ms without taps the card saves its new **total** once
   (`saveCaseCount` Server Action). + taps get a short hype animation (number
-  pop, floating +1, burst, cheer); squad milestones trigger a celebration
+  pop, floating +0.5, burst, cheer); squad milestones trigger a celebration
   banner (dismiss with × or by swiping it left, right or up).
 - **Real-time sync** (`src/components/live/live-sync.tsx`, mounted by
   `src/app/(dashboard)/layout.tsx`): a browser Supabase client
@@ -269,7 +277,7 @@ total or PC$ amount. Mitigations:
 - the only write path is `submit_case_count(member, count, expected)`; no table
   is writable by the browser roles;
 - only existing squad members, only the open month (campaign time zone), only
-  whole numbers 0–1000;
+  whole or half numbers 0–1000;
 - saves are conflict-safe: a card sends the last total it confirmed; the
   function locks the member row and returns `saved`, `unchanged` (retries
   never inflate) or `conflict` (nothing written). On a conflict the card adds
@@ -438,8 +446,8 @@ Copy `.env.example` to `.env.local` (git-ignored).
 
 Tables: `members`, `squads`, `squad_members` (one squad per member),
 `campaigns` (with `time_zone`), `monthly_targets` (squad target per campaign
-month), `member_case_counts` (a member's **current** monthly total, integer
-0–1000), `case_update_history` (append-only audit, written by trigger;
+month), `member_case_counts` (a member's **current** monthly total, 0–1000 in
+steps of 0.5), `case_update_history` (append-only audit, written by trigger;
 `changed_by` null: shared-link submitters are unknown), `push_subscriptions`
 (anonymous opted-in devices: endpoint + keys; private, function access only;
 endpoints must be a known browser push service; optional `squad_member_id`

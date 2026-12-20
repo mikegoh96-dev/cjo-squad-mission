@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
+import { isHalfStep } from "@/lib/cases";
 import { submitCaseCount } from "@/lib/data/case-updates";
 import { isUuid } from "@/lib/ids";
 import { notifyAfterSave } from "@/lib/push/server";
@@ -31,7 +32,7 @@ export async function saveCaseCount(input: {
   const parsed = parseCaseCount(input.caseCount);
   if (!parsed.ok) return { status: "error", reason: "invalid-count" };
   const expected = input.expectedCount;
-  if (expected !== null && !(Number.isInteger(expected) && (expected as number) >= 0)) {
+  if (expected !== null && !(isHalfStep(expected) && expected >= 0)) {
     return { status: "error", reason: "invalid-count" };
   }
 

@@ -5,6 +5,7 @@ import { saveCaseCount } from "@/app/(dashboard)/actions";
 import { CheckIcon, MinusIcon, PlusIcon, RefreshIcon } from "@/components/icons";
 import { Avatar } from "@/components/ui";
 import { applyTap, cheerFor, rebaseTaps } from "@/lib/board";
+import { CASE_STEP, casesWord, roundHalf } from "@/lib/cases";
 import { setUnsaved } from "@/lib/app-version";
 import { useLiveBoard } from "./live-board";
 
@@ -86,10 +87,10 @@ export function MemberCard({
         // A teammate added cases on another phone: glow, pop and float "+n".
         const fxId = Date.now() + Math.random();
         setRemote((r) => r + 1);
-        setFx((list) => [...list.slice(-4), { id: fxId, text: `+${serverCount - before}` }]);
+        setFx((list) => [...list.slice(-4), { id: fxId, text: `+${roundHalf(serverCount - before)}` }]);
         window.setTimeout(() => setFx((list) => list.filter((f) => f.id !== fxId)), 900);
         setCheer("Just added!");
-        announce(name, serverCount - before);
+        announce(name, roundHalf(serverCount - before));
       }
     }
   }, [serverCount, show, announce, name]);
@@ -198,7 +199,7 @@ export function MemberCard({
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => void flush(), SAVE_DELAY_MS);
     if (delta > 0) {
-      // Hype: number pop, floating +1, burst, cheer, a tiny buzz.
+      // Hype: number pop, floating +0.5, burst, cheer, a tiny buzz.
       taps.current += 1;
       const fxId = Date.now() + Math.random();
       setBump((b) => b + 1);
@@ -216,11 +217,13 @@ export function MemberCard({
   }, [cheer, bump]);
 
   // Shrink as digits grow, and to the room between the -/+ buttons (container
-  // width minus two 44px buttons and gaps; a digit is ~0.58em), so the number
-  // never touches them.
-  const digits = String(display).length;
+  // width minus two 44px buttons and gaps; a digit is ~0.58em, the "." of a
+  // half case ~0.3em plus room to breathe), so the number never touches them.
+  const text = String(display);
+  const digits = text.replace(".", "").length;
+  const widthEm = digits * 0.58 + (text.includes(".") ? 0.5 : 0);
   const maxPx = digits >= 4 ? 21 : digits === 3 ? 26 : digits === 2 ? 34 : 42;
-  const fontSize = `min(${maxPx}px, calc((100cqw - 96px) / ${(digits * 0.58).toFixed(2)}))`;
+  const fontSize = `min(${maxPx}px, calc((100cqw - 96px) / ${widthEm.toFixed(2)}))`;
   return (
     <li
       data-testid="member-card"
@@ -239,8 +242,8 @@ export function MemberCard({
         {editable ? (
           <button
             type="button"
-            aria-label={`Remove a case from ${name}`}
-            onClick={() => tap(-1)}
+            aria-label={`Remove half a case from ${name}`}
+            onClick={() => tap(-CASE_STEP)}
             disabled={display <= 0}
             className="btn-3d btn-3d-soft flex size-11 shrink-0 items-center justify-center rounded-2xl disabled:opacity-35"
           >
@@ -272,8 +275,8 @@ export function MemberCard({
         {editable ? (
           <button
             type="button"
-            aria-label={`Add a case for ${name}`}
-            onClick={() => tap(1)}
+            aria-label={`Add half a case for ${name}`}
+            onClick={() => tap(CASE_STEP)}
             disabled={display >= 1000}
             className="btn-3d btn-3d-brand relative flex size-11 shrink-0 items-center justify-center rounded-2xl disabled:opacity-35"
           >
@@ -323,7 +326,7 @@ export function MemberCard({
             Saved
           </span>
         ) : (
-          <span className="text-muted">{display === 1 ? "case" : "cases"}</span>
+          <span className="text-muted">{casesWord(display)}</span>
         )}
       </p>
       {children}

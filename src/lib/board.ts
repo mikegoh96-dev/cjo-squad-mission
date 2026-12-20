@@ -1,9 +1,10 @@
 // Pure helpers for the live squad board (unit tested).
+import { roundHalf } from "./cases.ts";
 import { MAX_CASE_COUNT } from "./validation/case-count.ts";
 
-/** Applies a +/- tap, keeping the total within 0..MAX_CASE_COUNT. */
+/** Applies a +/- tap (CASE_STEP = 0.5), keeping the total within 0..MAX_CASE_COUNT on the half grid. */
 export function applyTap(total: number, delta: number): number {
-  return Math.min(MAX_CASE_COUNT, Math.max(0, total + delta));
+  return Math.min(MAX_CASE_COUNT, Math.max(0, roundHalf(total + delta)));
 }
 
 /**

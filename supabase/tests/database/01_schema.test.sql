@@ -84,7 +84,7 @@ select is(
 -- ---------------------------------------------------------------------------
 -- Functions: the only write path and the read-only dashboard helpers
 -- ---------------------------------------------------------------------------
-select function_privs_are('public', 'submit_case_count', array['uuid', 'integer', 'integer'], 'anon', array['EXECUTE'],
+select function_privs_are('public', 'submit_case_count', array['uuid', 'numeric', 'numeric'], 'anon', array['EXECUTE'],
   'anon can submit a count through the controlled function');
 select function_privs_are('public', 'squad_member_momentum', array['uuid'], 'anon', array['EXECUTE'],
   'anon can read per-member momentum');

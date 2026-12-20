@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { animatedCount } from "@/lib/cases";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -24,7 +25,8 @@ export function AnimatedNumber({ value, duration = 700 }: { value: number; durat
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - (1 - t) ** 3;
-      setDisplay(Math.round(origin + (value - origin) * eased));
+      // Whole steps for whole numbers, half steps when a half is involved (half cases).
+      setDisplay(animatedCount(origin, value, eased));
       if (t < 1) frame = requestAnimationFrame(tick);
       else from.current = value;
     };

@@ -4,6 +4,7 @@
 // (supabase/migrations/*_notifications_v2.sql); this file only renders and
 // delivers. Collective framing: contributors are named A-Z, never with their
 // own totals, never ranked.
+import { isHalfStep, roundHalf } from "../cases.ts";
 import { monthMilestones, missionProgress, type MilestoneKey, pluralCases } from "../mission.ts";
 import { pcDollars } from "../pc.ts";
 import { monthLabel } from "../progress.ts";
@@ -39,7 +40,7 @@ export function joinNames(names: string[]): string {
 }
 
 function squadLine(total: number, target: number, month: string): string {
-  const remaining = Math.max(0, target - total);
+  const remaining = roundHalf(Math.max(0, target - total));
   return remaining > 0
     ? `Squad: ${total} / ${target} for ${month} · ${pluralCases(remaining)} to go`
     : `Squad: ${total} / ${target} for ${month} · target hit! 🎯`;
@@ -64,6 +65,12 @@ const obj = (v: unknown): Payload => {
 const int = (p: Payload, k: string): number => {
   const v = p[k];
   if (typeof v !== "number" || !Number.isInteger(v)) throw new TypeError(`payload.${k} must be an integer`);
+  return v;
+};
+/** A case figure (total or net change): a whole or half number since half cases. */
+const cases = (p: Payload, k: string): number => {
+  const v = p[k];
+  if (!isHalfStep(v)) throw new TypeError(`payload.${k} must be a whole or half number`);
   return v;
 };
 const month = (p: Payload, k = "month"): string => {
@@ -162,7 +169,7 @@ export function renderJob(kind: string, payload: unknown): PushMessage {
       const m = month(p);
       return {
         title: "🚀 The squad is moving!",
-        body: `${contributorsLine(names(p))} ${squadLine(int(p, "total"), int(p, "target"), m)}`,
+        body: `${contributorsLine(names(p))} ${squadLine(cases(p, "total"), int(p, "target"), m)}`,
         tag: "squad-activity",
         url: "/",
       };
@@ -172,16 +179,16 @@ export function renderJob(kind: string, payload: unknown): PushMessage {
       const m = month(p);
       return {
         title: `${MILESTONE_EMOJI[p.key]} ${milestoneLabel(p.key, m)}!`,
-        body: `${contributorsLine(names(p))} ${squadLine(int(p, "total"), int(p, "target"), m)}`,
+        body: `${contributorsLine(names(p))} ${squadLine(cases(p, "total"), int(p, "target"), m)}`,
         tag: `milestone-${p.key}`,
         url: "/mission",
       };
     }
     case "rally": {
       const m = month(p);
-      const total = int(p, "total");
+      const total = cases(p, "total");
       const target = int(p, "target");
-      const remaining = target - total;
+      const remaining = roundHalf(target - total);
       return {
         title: "🔥 So close!",
         body:
@@ -203,9 +210,9 @@ export function renderJob(kind: string, payload: unknown): PushMessage {
       };
     }
     case "recap": {
-      const net = int(p, "net");
+      const net = cases(p, "net");
       const m = month(p);
-      const total = int(p, "total");
+      const total = cases(p, "total");
       const target = int(p, "target");
       const crossed = Array.isArray(p.milestones) ? p.milestones : [];
       const labels = crossed.flatMap((x) => {
@@ -215,7 +222,7 @@ export function renderJob(kind: string, payload: unknown): PushMessage {
       const parts: string[] = [];
       if (net > 0) parts.push(`+${pluralCases(net)} last week.`);
       if (labels.length) parts.push(`${labels.length === 1 ? "Milestone" : "Milestones"}: ${labels.join(", ")}.`);
-      const remaining = target - total;
+      const remaining = roundHalf(target - total);
       parts.push(
         remaining > 0
           ? `${m}: ${total} / ${target} · ${pluralCases(remaining)} to go. Keep it rolling!`

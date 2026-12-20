@@ -46,9 +46,19 @@ test("percent rounds down: never shows 100% before the target is hit", () => {
   assert.equal(missionProgress(1, 3).percent, 33);
 });
 
+test("half-case totals work; targets stay whole numbers", () => {
+  const p = missionProgress(14.5, 30);
+  assert.deepEqual(
+    { percent: p.percent, remaining: p.remaining, complete: p.complete, exceededBy: p.exceededBy },
+    { percent: 48, remaining: 15.5, complete: false, exceededBy: 0 },
+  );
+  assert.equal(missionProgress(30.5, 30).exceededBy, 0.5);
+  assert.equal(missionProgress(0.5, 1).remaining, 0.5);
+});
+
 test("invalid values are rejected", () => {
   for (const [total, target] of [
-    [-1, 20], [1.5, 20], [Number.NaN, 20], [Number.POSITIVE_INFINITY, 20],
+    [-1, 20], [-0.5, 20], [1.3, 20], [2.25, 20], [Number.NaN, 20], [Number.POSITIVE_INFINITY, 20],
     [5, 0], [5, -20], [5, 2.5], [5, Number.NaN],
   ]) {
     assert.throws(() => missionProgress(total, target), RangeError, `${total}/${target}`);

@@ -59,10 +59,10 @@ select results_eq(
   $$select changed_at, month, delta, squad_member_id
     from public.squad_recap_history('10000000-0000-0000-0000-0000000000e1', 'dddddddd-0000-0000-0000-0000000000e1', now())$$,
   $$values
-    ('2026-01-05 02:00+00'::timestamptz, '2026-01-01'::date, 2, '20000000-0000-0000-0000-0000000000e1'::uuid),
-    ('2026-01-06 03:00+00'::timestamptz, '2026-01-01'::date, 1, '20000000-0000-0000-0000-0000000000e2'::uuid),
-    ('2026-01-07 04:00+00'::timestamptz, '2026-01-01'::date, -1, '20000000-0000-0000-0000-0000000000e1'::uuid),
-    ('2026-02-02 01:00+00'::timestamptz, '2026-02-01'::date, 3, '20000000-0000-0000-0000-0000000000e2'::uuid)$$,
+    ('2026-01-05 02:00+00'::timestamptz, '2026-01-01'::date, 2::numeric, '20000000-0000-0000-0000-0000000000e1'::uuid),
+    ('2026-01-06 03:00+00'::timestamptz, '2026-01-01'::date, 1::numeric, '20000000-0000-0000-0000-0000000000e2'::uuid),
+    ('2026-01-07 04:00+00'::timestamptz, '2026-01-01'::date, -1::numeric, '20000000-0000-0000-0000-0000000000e1'::uuid),
+    ('2026-02-02 01:00+00'::timestamptz, '2026-02-01'::date, 3::numeric, '20000000-0000-0000-0000-0000000000e2'::uuid)$$,
   'returns the squad''s changes for the campaign, oldest first, with net deltas (corrections negative, zero changes skipped)'
 );
 select is(
