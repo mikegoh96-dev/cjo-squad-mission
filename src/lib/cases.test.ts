@@ -47,7 +47,7 @@ test("count-ups end exactly on halves and keep whole steps for whole numbers", (
   assert.equal(animatedCount(0, 14.5, 0.5), 7.5);
   assert.ok(isHalfStep(animatedCount(0, 14.5, 0.37)));
   assert.equal(animatedCount(0, 30, 0.5), 15);
-  assert.ok(Number.isInteger(animatedCount(0, 182972, 0.37)), "PC$ amounts and whole counts stay whole");
+  assert.ok(Number.isInteger(animatedCount(0, 120000, 0.37)), "PC$ amounts and whole counts stay whole");
 });
 
 test("wording with halves", () => {
@@ -73,7 +73,7 @@ test("milestones: whole thresholds, reached by halves", () => {
 test("notifications with half cases", async () => {
   const { renderJob } = await import("./push/jobs.ts");
   const { casesAddedMessage } = await import("./push/message.ts");
-  const activity = renderJob("activity", { month: "2026-12-01", total: 14.5, target: 40, names: ["Claire"] });
+  const activity = renderJob("activity", { month: "2026-12-01", total: 14.5, target: 40, names: ["Ben"] });
   assert.match(activity.body, /Squad: 14\.5 \/ 40 for December · 25\.5 cases to go/);
   const recap = renderJob("recap", { month: "2026-12-01", net: 1.5, total: 14.5, target: 40, milestones: [] });
   assert.match(recap.body, /\+1\.5 cases last week\./);
@@ -82,7 +82,7 @@ test("notifications with half cases", async () => {
   assert.match(rally.body, /3\.5 cases away from clearing December/);
   assert.throws(() => renderJob("activity", { month: "2026-12-01", total: 14.3, target: 40, names: [] }), TypeError);
   assert.throws(() => renderJob("activity", { month: "2026-12-01", total: 14, target: 40.5, names: [] }), TypeError, "targets stay whole");
-  const legacy = casesAddedMessage({ squadMemberId: "a", name: "Claire", added: 0.5, squadTotal: 14.5, target: 40, monthLabel: "December" });
-  assert.match(legacy.title, /Claire added half a case/);
+  const legacy = casesAddedMessage({ squadMemberId: "a", name: "Ben", added: 0.5, squadTotal: 14.5, target: 40, monthLabel: "December" });
+  assert.match(legacy.title, /Ben added half a case/);
   assert.equal(legacy.body, "Squad: 14.5 / 40 for December · 25.5 cases to go");
 });

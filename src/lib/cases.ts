@@ -17,7 +17,7 @@ export function isHalfStep(n: unknown): n is number {
   return typeof n === "number" && Number.isFinite(n) && Number.isInteger(n * 2);
 }
 
-/** "a case" (1), "half a case" (0.5), "2.5 cases": for "Claire added …". */
+/** "a case" (1), "half a case" (0.5), "2.5 cases": for "Ben added …". */
 export function addedPhrase(n: number): string {
   if (n === 1) return "a case";
   if (n === 0.5) return "half a case";
