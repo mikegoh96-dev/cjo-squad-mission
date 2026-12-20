@@ -26,9 +26,9 @@ secret values here.
   paste; recorded in `supabase_migrations.schema_migrations`); live Mission card
   verified ($0 of $143,304, entries close 31 Dec, 11:59pm).
 - Half cases: `20261220090000_half_case_counts` (counts and history in steps
-  of 0.5). Applied: pending (SQL editor, comment-free paste in one
-  transaction). Until it is applied the app saves whole cases only and a lone
-  half tap shows "Not saved · Retry".
+  of 0.5). Applied (SQL editor, 2026-12-20, comment-free paste in one
+  transaction; recorded in `supabase_migrations.schema_migrations`); verified
+  live: 0.5 accepted, 0.3 refused, totals unchanged.
 - PC$ notifications: `20261102090000_pc_notifications` applied (SQL editor,
   2026-11-02, comment-free paste; `pc_enqueue` present; 0 minimums already met,
   so every member's first $5,000 crossing is announced).
