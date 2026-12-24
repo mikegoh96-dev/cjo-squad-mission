@@ -336,7 +336,10 @@ depth (`--shadow-card`, `--shadow-tile`: inner top highlight + thick bottom
 `.btn-3d-soft`: raised on a lip, press down 2px), glossy avatar `.orb`,
 `.sparkle` particles, faint background rays, and motion (`--ease-spring`;
 `animate-float`, `animate-unlock`, `.shine`, number pop, +1 float, burst,
-card glow, confetti). Everything decorative is off under
+card glow, confetti; the hero / Mission ring / recap totals roll like an
+odometer: `AnimatedNumber`, maths in `src/lib/roll.ts` (unit-tested), each
+digit slides on its own CSS strip (`.roll-col::after`), up rolls forward and
+down rolls back, and the DOM text is always the final value). Everything decorative is off under
 `prefers-reduced-motion`. Plus Jakarta Sans, bold numbers, blue -> violet brand
 gradient (`bg-brand`), bottom navigation (Squad · Mission · Settings). Status is always
 icon + label; green = complete only.

@@ -307,6 +307,43 @@ body::before {
 .animate-toast { animation: toast-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .animate-cheer-rise { animation: cheer-rise 2.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 
+/* Rolling numbers (AnimatedNumber, src/lib/roll.ts): each digit is a column
+   whose ::after holds a strip of 0-9 x 8 that slides (one transform
+   transition), clipped to the digit's line plus a little room for the glyph
+   and its shadow. Strip rows are --roll-pitch apart (set by the component:
+   at least 1.2em, so neighbours never peek into the window) and the strip is
+   shifted by --roll-top so the resting digit lands exactly on the real one;
+   before JavaScript the strip simply uses the line height. The column's own
+   text is the real digit, transparent: it gives the width and baseline and
+   is what copy, screen readers and tests read.
+   --p = the strip digit on show; 30 + digit at rest (also the server/no-JS
+   position). */
+.roll { display: inline-block; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.roll-col { position: relative; display: inline-block; clip-path: inset(-0.14em -0.3em); }
+.roll-ghost { color: transparent; text-shadow: none; }
+.roll-col::after {
+  content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";
+  position: absolute;
+  top: var(--roll-top, 0);
+  left: 0;
+  line-height: var(--roll-pitch); /* unset = inherited */
+  white-space: pre;
+  pointer-events: none;
+  transform: translateY(calc(var(--p) * -100% / 80));
+  transition: transform var(--roll-ms, 700ms) cubic-bezier(0.16, 1, 0.3, 1);
+}
+.roll-col[data-still]::after { transition: none; }
+.roll-col[data-d="0"] { --p: 30; }
+.roll-col[data-d="1"] { --p: 31; }
+.roll-col[data-d="2"] { --p: 32; }
+.roll-col[data-d="3"] { --p: 33; }
+.roll-col[data-d="4"] { --p: 34; }
+.roll-col[data-d="5"] { --p: 35; }
+.roll-col[data-d="6"] { --p: 36; }
+.roll-col[data-d="7"] { --p: 37; }
+.roll-col[data-d="8"] { --p: 38; }
+.roll-col[data-d="9"] { --p: 39; }
+
 @media (prefers-reduced-motion: reduce) {
   .animate-rise, .animate-meter, .animate-pop, .animate-shimmer, .animate-soft-pulse, .animate-toast {
     animation: none !important;
@@ -315,6 +352,7 @@ body::before {
   .animate-confetti, .animate-float-up, .animate-burst, .animate-card-glow, .animate-ping-soft { display: none; }
   .animate-number-pop, .animate-float, .animate-unlock { animation: none !important; }
   .shine-sweep { display: none; }
+  .roll-col::after { transition: none !important; }
   /* Cheers still appear, without movement. */
   .animate-cheer-rise { animation: cheer-fade 2.6s linear both !important; }
   *, *::before, *::after { transition-duration: 0.01ms !important; }
